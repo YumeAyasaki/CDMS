@@ -8,6 +8,8 @@ services:
       - sh
       - -c
       - exec uvicorn app.main:app --host 0.0.0.0 --port 5000
+    volumes:
+      - ./alembic:/app/alembic
     environment:
       POSTGRES_HOST: postgres
       POSTGRES_PORT: "5432"
