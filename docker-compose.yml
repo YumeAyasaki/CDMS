@@ -30,6 +30,27 @@ services:
       start_period: 5m
     restart: unless-stopped
 
+  mock:
+    build:
+      context: .
+    command:
+      - sh
+      - -c
+      - exec uvicorn app.mock_main:app --host 0.0.0.0 --port 5001
+    ports:
+      - "127.0.0.1:${MOCK_PORT:-5001}:5001"
+    healthcheck:
+      test:
+        - CMD
+        - python
+        - -c
+        - import urllib.request; urllib.request.urlopen('http://127.0.0.1:5001/health', timeout=5)
+      interval: 10s
+      timeout: 5s
+      retries: 6
+      start_period: 5s
+    restart: unless-stopped
+
   postgres:
     image: ${POSTGRES_IMAGE}
     environment:
