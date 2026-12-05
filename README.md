@@ -17,25 +17,35 @@ Stop the services with `docker compose down`.
 
 ## Mock inventory service
 
-The separate `mock` Compose service provides a small, read-only inventory API
-for demos. Faker creates ten sample inventory items when the service starts;
-the data is in memory and resets on restart. Set `MOCK_PORT` in `.env` to
-change its host port; by default it is available on `http://localhost:5001`.
-Other Compose containers can reach it at `http://mock:5001`.
+The separate `mock` Compose service provides a small product API for demos.
+Faker creates ten sample products when the service starts; the data is in
+memory and resets on restart. Set `MOCK_PORT` in `.env` to change its host
+port; by default it is available on `http://localhost:5001`. Other Compose
+containers can reach it at `http://mock:5001`.
+
+The product list is zero-based paged with `PageIndex` and `PageSize` (default
+page size 10, maximum 200). Products use the same fields as the `products`
+table: `product_id`, `sku`, `partner_sku`, `name`, `is_active`, `payload`,
+`created_at`, and `updated_at`.
 
 ```sh
 BASE_URL=http://localhost:5001 # replace the port if MOCK_PORT differs
 
-# List inventory
-curl "$BASE_URL/inventory"
+# List the first page, or get a product by ID
+curl "$BASE_URL/api/v1/Products?PageIndex=0&PageSize=5"
+curl "$BASE_URL/api/v1/Products/1001"
 
-# Get one product's inventory
-curl "$BASE_URL/inventory/1001"
+# Activate or deactivate a product
+curl -X PUT "$BASE_URL/api/v1/Products/1001/activate"
+curl -X PUT "$BASE_URL/api/v1/Products/1001/deactivate"
+
+# Rename a product
+curl -X PATCH "$BASE_URL/api/v1/Products/1001" \
+  -H 'Content-Type: application/json' \
+  -d '{"name":"Updated product name"}'
 ```
 
-Or tbh, just go straight to the docs endpoint: `http://localhost:5001/docs`.
-
-Each item includes a `product_id`, `sku`, `available_quantity`, and `location`.
+See the interactive API docs at `http://localhost:5001/docs`. Or just go there to test.
 
 ## Generate a database migration
 

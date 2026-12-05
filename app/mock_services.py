@@ -1,29 +1,76 @@
+from datetime import datetime, timedelta, timezone
+from typing import Any
+
 from faker import Faker
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, ConfigDict, Field
 
 
-class InventoryItem(BaseModel):
+class Product(BaseModel):
     product_id: int
-    sku: str
-    available_quantity: int = Field(ge=0)
-    location: str
+    sku: str | None
+    partner_sku: str | None
+    name: str | None
+    is_active: bool
+    payload: dict[str, Any]
+    created_at: datetime
+    updated_at: datetime
 
 
-class MockInventoryService:
-    def __init__(self, item_count: int = 10) -> None:
+class ProductNameUpdate(BaseModel):
+    model_config = ConfigDict(extra="forbid", str_strip_whitespace=True)
+
+    name: str | None = Field(min_length=1)
+
+
+class MockProductService:
+    def __init__(self, product_count: int = 10) -> None:
         fake = Faker()
-        self._items = {
-            product_id: InventoryItem(
+        now = datetime.now(timezone.utc)
+        self._products = {
+            product_id: Product(
                 product_id=product_id,
                 sku=fake.bothify(text="SKU-????-####").upper(),
-                available_quantity=fake.random_int(min=0, max=500),
-                location=fake.city(),
+                partner_sku=fake.bothify(text="PARTNER-########"),
+                name=fake.catch_phrase(),
+                is_active=True,
+                payload={
+                    "category": fake.word(),
+                    "description": fake.sentence(),
+                },
+                created_at=now,
+                updated_at=now,
             )
-            for product_id in range(1001, 1001 + item_count)
+            for product_id in range(1001, 1001 + product_count)
         }
 
-    def list_inventory(self) -> list[InventoryItem]:
-        return list(self._items.values())
+    def list_products(self, page_index: int, page_size: int) -> list[Product]:
+        products = sorted(self._products.values(), key=lambda product: product.product_id)
+        start = page_index * page_size
+        return products[start : start + page_size]
 
-    def get_inventory(self, product_id: int) -> InventoryItem | None:
-        return self._items.get(product_id)
+    def get_product(self, product_id: int) -> Product | None:
+        return self._products.get(product_id)
+
+    def set_active(self, product_id: int, is_active: bool) -> Product | None:
+        product = self._products.get(product_id)
+        if product is None:
+            return None
+
+        if product.is_active != is_active:
+            product.is_active = is_active
+            product.updated_at = self._next_timestamp(product.updated_at)
+        return product
+
+    def update_name(self, product_id: int, name: str | None) -> Product | None:
+        product = self._products.get(product_id)
+        if product is None:
+            return None
+
+        product.name = name
+        product.updated_at = self._next_timestamp(product.updated_at)
+        return product
+
+    @staticmethod
+    def _next_timestamp(previous: datetime) -> datetime:
+        now = datetime.now(timezone.utc)
+        return max(now, previous + timedelta(microseconds=1))
