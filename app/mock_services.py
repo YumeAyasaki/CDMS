@@ -23,9 +23,10 @@ class ProductNameUpdate(BaseModel):
 
 
 class MockProductService:
-    def __init__(self, product_count: int = 10) -> None:
+    def __init__(self, product_count: int = 10, seed: int = 42) -> None:
         fake = Faker()
-        now = datetime.now(timezone.utc)
+        fake.seed_instance(seed)
+        base_time = datetime(2026, 1, 1, tzinfo=timezone.utc)
         self._products = {
             product_id: Product(
                 product_id=product_id,
@@ -37,8 +38,8 @@ class MockProductService:
                     "category": fake.word(),
                     "description": fake.sentence(),
                 },
-                created_at=now,
-                updated_at=now,
+                created_at=base_time + timedelta(seconds=product_id - 1000),
+                updated_at=base_time + timedelta(seconds=product_id - 1000),
             )
             for product_id in range(1001, 1001 + product_count)
         }

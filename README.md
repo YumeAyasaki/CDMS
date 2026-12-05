@@ -19,9 +19,11 @@ Stop the services with `docker compose down`.
 
 The separate `mock` Compose service provides a small product API for demos.
 Faker creates ten sample products when the service starts; the data is in
-memory and resets on restart. Set `MOCK_PORT` in `.env` to change its host
-port; by default it is available on `http://localhost:5001`. Other Compose
-containers can reach it at `http://mock:5001`.
+memory and resets on restart. `MOCK_SEED` in `.env` defaults to `42`; use the
+same seed to generate the same initial products and timestamps across runs.
+Change the seed to generate a different dataset. Set `MOCK_PORT` in `.env` to
+change its host port; by default it is available on `http://localhost:5001`.
+Other Compose containers can reach it at `http://mock:5001`.
 
 The product list is zero-based paged with `PageIndex` and `PageSize` (default
 page size 10, maximum 200). Products use the same fields as the `products`

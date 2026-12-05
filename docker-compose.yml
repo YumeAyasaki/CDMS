@@ -33,6 +33,8 @@ services:
   mock:
     build:
       context: .
+    environment:
+      MOCK_SEED: ${MOCK_SEED:-42}
     command:
       - sh
       - -c

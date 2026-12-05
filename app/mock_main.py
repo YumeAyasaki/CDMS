@@ -1,3 +1,5 @@
+import os
+
 from fastapi import APIRouter, FastAPI, HTTPException, Query, Request
 
 from app.mock_services import MockProductService, Product, ProductNameUpdate
@@ -71,4 +73,6 @@ def create_app(product_service: MockProductService | None = None) -> FastAPI:
     return application
 
 
-app = create_app()
+app = create_app(
+    MockProductService(seed=int(os.environ.get("MOCK_SEED", "42")))
+)
